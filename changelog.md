@@ -1,3 +1,19 @@
+# 0.2.0-aunaturel.1
+
+Au Naturel fork. See FORK.md.
+
+* Forge only; fabric module removed
+* Removed the Redstone Sheep
+* Fixed the Copperfin being unplaceable in water
+* Copperfin now moves, slowly, while awash rather than only when fully submerged
+* Fixed the Bamboo Bee stalling at every waypoint; pathing is smoothed and much cheaper
+* Bamboo Bee no longer collides with or pushes other entities
+* Bamboo Bee returns to where it was placed when it has no work
+* Reskinned the machines toward Create's brass, copper and andesite
+* Tunnel Digger burns fuel per block mined, scaled by hardness
+* Recipes retuned for the pack: no conduit, pressed copper, Create crushing wheels and precision
+  mechanism, Simple Radio parts, forge tags throughout
+
 # 0.2.0
 
 * Made tunnel digger faster

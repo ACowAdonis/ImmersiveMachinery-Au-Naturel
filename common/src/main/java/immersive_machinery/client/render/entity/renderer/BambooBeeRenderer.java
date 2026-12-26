@@ -34,7 +34,6 @@ public class BambooBeeRenderer<T extends BambooBee> extends MachineryRenderer<T>
 
     @Override
     public void render(T entity, float yaw, float tickDelta, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, int light) {
-        PathDebugRenderer.INSTANCE.render(matrixStack, vertexConsumerProvider, entity, tickDelta);
 
         super.render(entity, yaw, tickDelta, matrixStack, vertexConsumerProvider, light);
 

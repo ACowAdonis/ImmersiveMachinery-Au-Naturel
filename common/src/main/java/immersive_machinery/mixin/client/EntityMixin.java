@@ -17,7 +17,10 @@ public abstract class EntityMixin {
 
     @Inject(method = "isEyeInFluid", at = @At("HEAD"), cancellable = true)
     private void immersive_machinery$isEyeInFluid(TagKey<Fluid> fluidTag, CallbackInfoReturnable<Boolean> cir) {
-        if (getVehicle() instanceof Copperfin) {
+        // Only while the hull is actually supplying air. Suppressing this unconditionally is what
+        // made a Copperfin pilot un-drownable: with the eye never counted as submerged, vanilla
+        // never drains their breath, so running the tanks dry would have had no consequence at all.
+        if (getVehicle() instanceof Copperfin copperfin && copperfin.hasBreathableAir()) {
             cir.setReturnValue(false);
         }
     }

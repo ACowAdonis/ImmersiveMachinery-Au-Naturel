@@ -44,3 +44,5 @@ forge*changelog.txt
 *.kate-swp
 
 /page/
+# Stray compiled reference classes
+/immersive_aircraft/

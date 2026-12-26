@@ -1,21 +1,21 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "create" },
+    { "type": "forge:mod_loaded", "modid": "simpleradio" }
+  ],
   "pattern": [
-    "R  ",
-    "Q  ",
-    "   "
+    "GAG",
+    "TQT",
+    "RMR"
   ],
   "key": {
-    "R": [
-      {
-        "item": "immersive_machinery:redstone_mechanism"
-      }
-    ],
-    "Q": [
-      {
-        "item": "immersive_aircraft:quadrocopter"
-      }
-    ]
+    "G": { "tag": "forge:plates/gold" },
+    "A": { "item": "simpleradio:antenna" },
+    "T": { "item": "simpleradio:transceiver" },
+    "Q": { "item": "immersive_aircraft:quadrocopter" },
+    "R": { "item": "immersive_machinery:redstone_mechanism" },
+    "M": { "item": "create:precision_mechanism" }
   },
   "result": {
     "item": "immersive_machinery:bamboo_bee"

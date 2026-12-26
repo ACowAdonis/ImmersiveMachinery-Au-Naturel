@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "immersive_machinery:block/bee_dock_top",
+    "side": "immersive_machinery:block/bee_dock_side",
+    "bottom": "immersive_machinery:block/bee_dock_bottom"
+  }
+}

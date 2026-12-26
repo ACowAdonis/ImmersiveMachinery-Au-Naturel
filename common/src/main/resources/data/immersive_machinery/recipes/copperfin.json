@@ -1,36 +1,19 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "create" }
+  ],
   "pattern": [
-    "BGB",
-    "GCP",
-    "BEB"
+    "PGP",
+    "PTP",
+    "EPR"
   ],
   "key": {
-    "P": [
-      {
-        "item": "immersive_aircraft:propeller"
-      }
-    ],
-    "B": [
-      {
-        "item": "minecraft:copper_ingot"
-      }
-    ],
-    "G": [
-      {
-        "item": "minecraft:glass"
-      }
-    ],
-    "C": [
-      {
-        "item": "minecraft:conduit"
-      }
-    ],
-    "E": [
-      {
-        "item": "immersive_aircraft:engine"
-      }
-    ]
+    "P": { "tag": "forge:plates/copper" },
+    "G": { "item": "minecraft:glass" },
+    "T": { "item": "create:copper_backtank" },
+    "E": { "item": "immersive_aircraft:engine" },
+    "R": { "item": "immersive_aircraft:propeller" }
   },
   "result": {
     "item": "immersive_machinery:copperfin"

@@ -3,7 +3,6 @@ package immersive_machinery;
 import immersive_aircraft.cobalt.registration.Registration;
 import immersive_machinery.entity.BambooBee;
 import immersive_machinery.entity.Copperfin;
-import immersive_machinery.entity.RedstoneSheep;
 import immersive_machinery.entity.TunnelDigger;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -28,12 +27,6 @@ public interface Entities {
             .fireImmune()
     );
 
-    Supplier<EntityType<RedstoneSheep>> REDSTONE_SHEEP = register("redstone_sheep", EntityType.Builder
-            .of(RedstoneSheep::new, MobCategory.MISC)
-            .sized(0.8f, 0.8f)
-            .clientTrackingRange(10)
-            .fireImmune()
-    );
 
     Supplier<EntityType<Copperfin>> COPPERFIN = register("copperfin", EntityType.Builder
             .of(Copperfin::new, MobCategory.MISC)

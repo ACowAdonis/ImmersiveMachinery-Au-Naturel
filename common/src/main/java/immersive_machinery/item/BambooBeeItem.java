@@ -1,6 +1,8 @@
 package immersive_machinery.item;
 
+import immersive_machinery.config.Config;
 import immersive_machinery.entity.BambooBee;
+import immersive_machinery.entity.inventory.ItemStores;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,7 +16,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,22 +55,27 @@ public class BambooBeeItem extends MachineryItem {
 
     @Override
     public @NotNull InteractionResult useOn(UseOnContext context) {
-        BlockEntity blockEntity = context.getLevel().getBlockEntity(context.getClickedPos());
-
-        if (context.isSecondaryUseActive()) {
-            if (!context.getLevel().isClientSide()) {
-                if (blockEntity instanceof Container) {
-                    String name = BuiltInRegistries.BLOCK.getKey(blockEntity.getBlockState().getBlock()).toLanguageKey("block");
-                    recordPosition(context.getItemInHand(), context.getClickedPos(), context.getPlayer(), name);
-                } else {
-                    getPositions(context.getItemInHand()).clear();
-                    send("positions_cleared", context.getPlayer(), ChatFormatting.GOLD);
-                }
-            }
-            return InteractionResult.SUCCESS;
-        } else {
+        if (!context.isSecondaryUseActive()) {
             return super.useOn(context);
         }
+
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+
+        if (!level.isClientSide()) {
+            // Tested through ItemStores, not `instanceof Container`. The entity was migrated to the
+            // item-handler capability but this was not, so a Create vault or a Sophisticated Storage
+            // barrel -- neither of which implements Container -- fell into the branch below and
+            // silently wiped the whole route instead of being marked.
+            if (ItemStores.holdsItems(level, pos)) {
+                String name = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toLanguageKey("block");
+                recordPosition(context.getItemInHand(), pos, context.getPlayer(), name);
+            } else {
+                getPositions(context.getItemInHand()).clear();
+                send("positions_cleared", context.getPlayer(), ChatFormatting.GOLD);
+            }
+        }
+        return InteractionResult.SUCCESS;
     }
 
     private void recordPosition(ItemStack stack, BlockPos pos, Player player, String name) {
@@ -84,15 +90,41 @@ public class BambooBeeItem extends MachineryItem {
                     }
                 },
                 () -> {
+                    // Refused here rather than in flight. A bee whose route exceeds the pathfinder's
+                    // reach cannot report the problem: it simply stops, and if it had already
+                    // collected the items it holds them. Far better to say so while marking.
+                    int limit = Config.getInstance().bambooBeeMaxSpan;
+                    int span = furthestFrom(stack, pos);
+                    if (span > limit) {
+                        sendArgs("position_too_far", player, ChatFormatting.RED, span, limit);
+                        return;
+                    }
                     add(stack, pos, name);
                     send("position_input", player, ChatFormatting.AQUA);
                 }
         );
     }
 
+    /** Distance from {@code pos} to the furthest already-marked container, or 0 if none. */
+    private int furthestFrom(ItemStack stack, BlockPos pos) {
+        ListTag list = getPositions(stack);
+        double worst = 0.0;
+        for (int i = 0; i < list.size(); i++) {
+            BlockPos other = BlockPos.of(list.getCompound(i).getLong("pos"));
+            worst = Math.max(worst, Math.sqrt(other.distSqr(pos)));
+        }
+        return (int) Math.ceil(worst);
+    }
+
     private void send(String message, Player player, ChatFormatting formatting) {
         if (player != null) {
             player.sendSystemMessage(Component.translatable("gui.immersive_machinery.bamboo_bee." + message).withStyle(formatting));
+        }
+    }
+
+    private void sendArgs(String message, Player player, ChatFormatting formatting, Object... args) {
+        if (player != null) {
+            player.sendSystemMessage(Component.translatable("gui.immersive_machinery.bamboo_bee." + message, args).withStyle(formatting));
         }
     }
 

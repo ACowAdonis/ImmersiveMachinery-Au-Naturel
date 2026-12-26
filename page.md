@@ -21,13 +21,6 @@ Shift and space to go up and down.
 
 ![Tunnel Digger](https://cdn.conczin.net/cdn-cgi/image/fit=scale-down,w=1920,f=jpeg/https://cdn.conczin.net/immersive_machinery/tunnel_digger.png)
 
-## Redstone Sheep
-
-A small and primitive redstone contraption for automizing farms.
-It detects grass and plants it its proximity and harvests them.
-When idle or out of fuel, it returns to its home position.
-
-![Redstone Sheep](https://cdn.conczin.net/cdn-cgi/image/fit=scale-down,w=1920,f=jpeg/https://cdn.conczin.net/immersive_machinery/redstone_sheep.png)
 
 ## Bamboo Bee
 

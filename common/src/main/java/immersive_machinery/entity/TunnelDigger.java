@@ -7,6 +7,7 @@ import immersive_machinery.Items;
 import immersive_machinery.Sounds;
 import immersive_machinery.Utils;
 import immersive_machinery.client.KeyBindings;
+import immersive_machinery.config.Config;
 import immersive_machinery.network.c2s.TunnelDiggerControlsUpdate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +27,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 
 import static immersive_machinery.Utils.doubleToPos;
@@ -40,6 +41,14 @@ public class TunnelDigger extends MachineEntity {
     public float lastDrillingAnimation = 0;
 
     public float drillPower = 0.0f;
+
+    /**
+     * Reused across ticks. The drilling loop ran every tick while cutting and allocated a fresh
+     * LinkedList plus a node per position -- about seventy short-lived objects a tick for a list
+     * that is refilled from scratch each time. ArrayList also removes by index far more cheaply,
+     * which is the only thing the loop does with it.
+     */
+    private final List<BlockPos> drillPositions = new ArrayList<>(48);
 
     public TunnelDigger(EntityType<? extends TunnelDigger> entityType, Level world) {
         super(entityType, world, true);
@@ -67,7 +76,8 @@ public class TunnelDigger extends MachineEntity {
 
             if (drillPower > 0 && level() instanceof ServerLevel level) {
                 // Collect all possible positions
-                List<BlockPos> positions = new LinkedList<>();
+                List<BlockPos> positions = drillPositions;
+                positions.clear();
 
                 // Drilling (A 3x4x3 or expanded by 0-2 blocks when drilling up/down)
                 float front = -0.25f;
@@ -97,6 +107,9 @@ public class TunnelDigger extends MachineEntity {
                     BlockPos blockPos = positions.remove(random.nextInt(positions.size()));
                     float destroySpeed = Utils.mineBlock(level, blockPos, this);
                     burnShards(destroySpeed);
+                    // Charge for the rock itself, not just for the engine turning over. Harder
+                    // stone costs proportionally more, so deepslate and obsidian are felt.
+                    consumeFuel(destroySpeed * Config.getInstance().tunnelDiggerFuelPerBlock);
                     drillPower -= destroySpeed;
                 }
             }

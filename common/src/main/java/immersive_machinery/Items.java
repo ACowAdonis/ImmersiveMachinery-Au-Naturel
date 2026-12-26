@@ -3,11 +3,12 @@ package immersive_machinery;
 import immersive_aircraft.cobalt.registration.Registration;
 import immersive_machinery.entity.BambooBee;
 import immersive_machinery.entity.Copperfin;
-import immersive_machinery.entity.RedstoneSheep;
 import immersive_machinery.entity.TunnelDigger;
 import immersive_machinery.item.BambooBeeItem;
 import immersive_machinery.item.MachineryItem;
+import immersive_machinery.item.SubmersibleItem;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -24,16 +25,15 @@ public interface Items {
     Supplier<Item> BAMBOO_BEE = register("bamboo_bee", () -> new BambooBeeItem(vehicleProp(),
             world -> new BambooBee(Entities.BAMBOO_BEE.get(), world)));
 
-    Supplier<Item> REDSTONE_SHEEP = register("redstone_sheep", () -> new MachineryItem(vehicleProp(),
-            world -> new RedstoneSheep(Entities.REDSTONE_SHEEP.get(), world)));
-
-    Supplier<Item> COPPERFIN = register("copperfin", () -> new MachineryItem(vehicleProp(),
+    Supplier<Item> COPPERFIN = register("copperfin", () -> new SubmersibleItem(vehicleProp(),
             world -> new Copperfin(Entities.COPPERFIN.get(), world)));
 
     Supplier<Item> REDSTONE_MECHANISM = register("redstone_mechanism", () -> new Item(new Item.Properties().stacksTo(64)));
     Supplier<Item> IRON_DRILL = register("iron_drill", () -> new Item(new Item.Properties().stacksTo(8)));
     Supplier<Item> DIAMOND_DRILL = register("diamond_drill", () -> new Item(new Item.Properties().stacksTo(8)));
     Supplier<Item> NETHERITE_DRILL = register("netherite_drill", () -> new Item(new Item.Properties().stacksTo(8)));
+
+    Supplier<Item> BEE_DOCK = register("bee_dock", () -> new BlockItem(Blocks.BEE_DOCK.get(), new Item.Properties()));
 
     static void bootstrap() {
     }

@@ -1,41 +1,20 @@
 {
   "type": "minecraft:crafting_shaped",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "create" }
+  ],
   "pattern": [
-    "CGC",
+    "WGW",
     "IED",
     "RRR"
   ],
   "key": {
-    "I": [
-      {
-        "item": "minecraft:iron_block"
-      }
-    ],
-    "D": [
-      {
-        "item": "immersive_machinery:iron_drill"
-      }
-    ],
-    "C": [
-      {
-        "item": "minecraft:copper_ingot"
-      }
-    ],
-    "E": [
-      {
-        "item": "immersive_aircraft:engine"
-      }
-    ],
-    "G": [
-      {
-        "item": "immersive_aircraft:industrial_gears"
-      }
-    ],
-    "R": [
-      {
-        "item": "minecraft:rail"
-      }
-    ]
+    "W": { "item": "create:crushing_wheel" },
+    "G": { "item": "immersive_aircraft:industrial_gears" },
+    "I": { "tag": "forge:storage_blocks/iron" },
+    "E": { "item": "immersive_aircraft:engine" },
+    "D": { "item": "immersive_machinery:iron_drill" },
+    "R": { "item": "minecraft:rail" }
   },
   "result": {
     "item": "immersive_machinery:tunnel_digger"

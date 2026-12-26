@@ -64,13 +64,5 @@
         "attenuation_distance": 16
       }
     ]
-  },
-  "redstone_sheep": {
-    "sounds": [
-      {
-        "name": "immersive_machinery:redstone_sheep",
-        "attenuation_distance": 16
-      }
-    ]
   }
 }

@@ -2,13 +2,19 @@ package immersive_machinery.entity;
 
 import immersive_aircraft.cobalt.network.NetworkHandler;
 import immersive_aircraft.item.upgrade.VehicleStat;
+import immersive_machinery.Common;
 import immersive_machinery.Items;
+import immersive_machinery.entity.inventory.Backtanks;
 import immersive_machinery.Sounds;
 import immersive_machinery.client.KeyBindings;
+import immersive_machinery.config.Config;
 import immersive_machinery.network.c2s.SonarMessage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -16,6 +22,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -24,14 +31,46 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 public class Copperfin extends MachineEntity {
+    /** Ticks between sonar pings, enforced on the server as well as requested by the client. */
+    private static final int SONAR_COOLDOWN = 60;
+
+    /**
+     * Whether the hull is currently supplying breathable air, synced because both sides need it.
+     *
+     * <p>{@code EntityMixin} suppresses {@code isEyeInFluid} for a Copperfin's passengers, which is
+     * what stops the pilot drowning inside a sealed hull -- and also what stops the water overlay
+     * being drawn. That runs on the client too, so the client has to know whether the tanks are
+     * still supplying. Computed on the server from the fitted backtanks and mirrored here.
+     */
+    private static final EntityDataAccessor<Boolean> HAS_AIR =
+            SynchedEntityData.defineId(Copperfin.class, EntityDataSerializers.BOOLEAN);
+
     public float waterSurface = 62.875f;
     public float dripping = 0.0f;
     public float bubbling = 0.0f;
     public int ambientSoundTime = 0;
     private int sonarCooldown = 0;
 
+    /**
+     * Server-side sonar rate limit. The client throttles itself, but nothing stopped a crafted
+     * client sending SonarMessage every tick, and each one is a 96-block entity query.
+     */
+    private int serverSonarCooldown = 0;
+
     public Copperfin(EntityType<? extends MachineEntity> entityType, Level world) {
         super(entityType, world, true);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        // True by default so a hull with no Create installed, or one not yet ticked, breathes.
+        entityData.define(HAS_AIR, true);
+    }
+
+    /** Whether the hull can currently keep its pilot in air. */
+    public boolean hasBreathableAir() {
+        return entityData.get(HAS_AIR);
     }
 
     @Override
@@ -63,7 +102,15 @@ public class Copperfin extends MachineEntity {
 
     @Override
     protected float getSpeed() {
-        return super.getSpeed() * (isUnderWater() ? 1.0f : 0.0f);
+        if (isUnderWater()) {
+            return super.getSpeed();
+        }
+        // Awash but not submerged: barely any bite. Enough to crawl back under from the shallows,
+        // not enough to be a boat. Out of the water entirely it makes no thrust at all.
+        if (isInWater()) {
+            return super.getSpeed() * Config.getInstance().copperfinSurfaceSpeedFactor;
+        }
+        return 0.0f;
     }
 
     @Override
@@ -128,12 +175,14 @@ public class Copperfin extends MachineEntity {
             }
         }
 
-        // Reset air supply for passengers
-        getPassengers().forEach(passenger -> {
-            if (passenger instanceof LivingEntity livingEntity) {
-                livingEntity.setAirSupply(livingEntity.getMaxAirSupply());
-            }
-        });
+        // Keep passengers topped up, but only while the tanks are actually supplying.
+        if (hasBreathableAir()) {
+            getPassengers().forEach(passenger -> {
+                if (passenger instanceof LivingEntity livingEntity) {
+                    livingEntity.setAirSupply(livingEntity.getMaxAirSupply());
+                }
+            });
+        }
 
         if (level().isClientSide) {
             tickClient();
@@ -191,6 +240,12 @@ public class Copperfin extends MachineEntity {
     }
 
     public void tickServer() {
+        if (serverSonarCooldown > 0) {
+            serverSonarCooldown--;
+        }
+
+        tickAir();
+
         // Ambient sounds
         if (isVehicle()) {
             ambientSoundTime -= (getY() < lastY - 0.00001 ? 1 : 3);
@@ -199,6 +254,43 @@ public class Copperfin extends MachineEntity {
                 this.playSound(Sounds.SUBMARINE_AMBIENCE.get());
             }
         }
+    }
+
+    /**
+     * Draws down the fitted backtanks while submerged, and publishes whether any air is left.
+     *
+     * <p>Only consumed while actually under, so a hull sitting on the surface costs nothing. When
+     * the tanks run dry the flag drops, the mixin stops suppressing {@code isEyeInFluid}, and the
+     * pilot drowns on vanilla rules -- roughly fifteen seconds of held breath to surface or bail.
+     */
+    private void tickAir() {
+        boolean supplying;
+        if (!isUnderWater() || !isVehicle() || !Backtanks.available()) {
+            // Not under, nobody aboard, or no Create: nothing to spend and nothing to withhold.
+            supplying = true;
+        } else {
+            supplying = drawAir(Config.getInstance().copperfinAirPerSecond / 20.0f);
+        }
+
+        if (entityData.get(HAS_AIR) != supplying) {
+            entityData.set(HAS_AIR, supplying);
+        }
+    }
+
+    /** Spends {@code amount} from the first fitted tank with anything in it. */
+    private boolean drawAir(float amount) {
+        Backtanks.Provider provider = Backtanks.PROVIDER;
+        LivingEntity pilot = getControllingPassenger();
+        if (provider == null || pilot == null) {
+            return true;
+        }
+        for (ItemStack stack : getSlots(Common.SLOT_BACKTANK)) {
+            if (!stack.isEmpty() && provider.getAir(stack) > 0.0f) {
+                provider.consumeAir(pilot, stack, amount);
+                return true;
+            }
+        }
+        return false;
     }
 
     public Vector3f getParticlePosition(float y) {
@@ -235,6 +327,11 @@ public class Copperfin extends MachineEntity {
     }
 
     public void sonar() {
+        if (serverSonarCooldown > 0) {
+            return;
+        }
+        serverSonarCooldown = SONAR_COOLDOWN;
+
         level().getEntities(this, new AABB(getOnPos(), getOnPos()).inflate(48)).forEach(e -> {
             if (e instanceof LivingEntity le && !e.isPassengerOfSameVehicle(this)) {
                 le.addEffect(new MobEffectInstance(MobEffects.GLOWING, 30));

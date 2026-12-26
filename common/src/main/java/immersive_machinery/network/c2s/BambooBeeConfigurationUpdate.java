@@ -10,6 +10,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 
 public class BambooBeeConfigurationUpdate extends Message {
+    /** Squared range within which a player may reconfigure a bee. Generous against a ~4.5 reach. */
+    private static final double REACH_SQR = 64.0;
+
     private final int id;
     private final BambooBee.Configuration configuration;
 
@@ -35,7 +38,14 @@ public class BambooBeeConfigurationUpdate extends Message {
         if (e == null || e.level().isClientSide) {
             Common.networkManager.handleBambooBeeConfiguration(this);
         } else {
-            read(e.level().getEntity(id));
+            // The sender must be able to reach the bee. Without this the packet reconfigures any
+            // Bamboo Bee in the world by entity id, from any distance, with no check that the sender
+            // owns it or has its screen open.
+            Entity target = e.level().getEntity(id);
+            if (!(target instanceof BambooBee bee) || bee.distanceToSqr(e) > REACH_SQR) {
+                return;
+            }
+            bee.setConfiguration(configuration);
 
             // Update other players
             for (Player player :  e.level().players()) {

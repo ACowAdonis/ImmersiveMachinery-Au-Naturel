@@ -5,7 +5,10 @@ import immersive_aircraft.item.upgrade.VehicleStat;
 import immersive_aircraft.resources.bbmodel.BBAnimationVariables;
 import immersive_machinery.network.NetworkManager;
 import immersive_machinery.entity.inventory.TooltippedSlotDescription;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.apache.logging.log4j.LogManager;
@@ -25,6 +28,16 @@ public final class Common {
             (type, index, x, y, json) -> new IngredientSlotDescription(type, index, x, y, json, Ingredient.of(Items.AMETHYST_SHARD), 64),
             IngredientSlotDescription::new);
 
+
+    /**
+     * Items a Copperfin will accept as an air source. A tag rather than a hard item reference, with
+     * both entries optional, so the mod still loads when Create is not installed.
+     */
+    public static final TagKey<Item> BACKTANKS = TagKey.create(Registries.ITEM, locate("backtanks"));
+
+    public static final String SLOT_BACKTANK = registerSlotType("im_backtank",
+            (type, index, x, y, json) -> new IngredientSlotDescription(type, index, x, y, json, Ingredient.of(BACKTANKS), 1),
+            IngredientSlotDescription::new);
 
     // Register vehicle properties
     public static final VehicleStat DRILLING_SPEED = register("drillingSpeed", true, 1.0f);

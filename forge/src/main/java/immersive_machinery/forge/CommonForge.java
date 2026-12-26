@@ -16,6 +16,11 @@ public final class CommonForge {
     public CommonForge() {
         Common.init();
 
+        // Installed before anything can tick: the Bamboo Bee resolves inventories through this.
+        immersive_machinery.entity.inventory.ItemStores.PROVIDER = new ForgeItemStores();
+        ForgeBacktanks.install();
+
+        Blocks.bootstrap();
         Items.bootstrap();
         Sounds.bootstrap();
         Entities.bootstrap();

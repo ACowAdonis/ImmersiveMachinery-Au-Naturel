@@ -9,7 +9,7 @@ version = "${version}"
 displayName = "Immersive Machinery"
 displayURL = "https://www.curseforge.com/minecraft/mc-mods/immersive-machinery"
 authors = "Luke100000"
-description = "A bunch of rustic machinery to transport, mine, and automate things, while staying close to the vanilla style."
+description = "A bunch of rustic machinery to transport, mine, and automate things. Au Naturel fork: forge only, no Redstone Sheep, recipes and balance retuned for the pack."
 logoFile = "icon.png"
 itemIcon = "immersive_machinery:tunnel_digger"
 
@@ -30,6 +30,25 @@ side = "BOTH"
 [[dependencies.immersive_machinery]]
 modId = "immersive_aircraft"
 mandatory = true
-versionRange = "[1.2.0,)"
+versionRange = "[1.4.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+# Soft dependencies. The recipes are gated on these with forge:mod_loaded conditions, so the mod
+# still loads without them - the machines simply become uncraftable.
+# versionRange is NOT optional here. Forge defaults a missing range to an empty one, which matches
+# no version at all, so an omitted range rejects every build of the mod it names rather than
+# accepting any. "[0,)" is what "any version" actually has to be spelled as.
+[[dependencies.immersive_machinery]]
+modId = "create"
+mandatory = false
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.immersive_machinery]]
+modId = "simpleradio"
+mandatory = false
+versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
