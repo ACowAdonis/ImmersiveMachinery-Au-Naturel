@@ -65,7 +65,6 @@ def getAppVersion = { ->
 allprojects {
     apply plugin: "java"
     apply plugin: "architectury-plugin"
-    apply plugin: "maven-publish"
 
     archivesBaseName = rootProject.archives_base_name
     version = getAppVersion()
@@ -77,19 +76,6 @@ allprojects {
 
     java {
         withSourcesJar()
-    }
-
-    publishing {
-        repositories {
-            maven {
-                name = "reposiliteRepository"
-                url = uri("https://maven.conczin.net/Artifacts")
-                credentials {
-                    username = System.getenv("MAVEN_USERNAME")
-                    password = System.getenv("MAVEN_TOKEN")
-                }
-            }
-        }
     }
 
     def exclusionPatterns = ['**/*.aup3', '**/.xdp-*', '**/*.kra', '**/*~*']
