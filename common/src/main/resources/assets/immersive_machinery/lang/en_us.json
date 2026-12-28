@@ -9,7 +9,7 @@
   "item.immersive_machinery.bamboo_bee": "Bamboo Bee",
   "item.immersive_machinery.bamboo_bee.description": "A small, programmable drone moving around items.",
   "item.immersive_machinery.copperfin": "Copper Fin",
-  "item.immersive_machinery.copperfin.description": "A cramped one-seat submarine. Burns fuel in its boiler and keeps its pilot in air.",
+  "item.immersive_machinery.copperfin.description": "A cramped one-seat submarine. Burns fuel in its boiler and draws air from fitted backtanks.",
   "item.immersive_machinery.redstone_mechanism": "Redstone Mechanism",
   "item.immersive_machinery.iron_drill": "Iron Drill",
   "item.immersive_machinery.diamond_drill": "Diamond Drill",
@@ -28,6 +28,7 @@
   "gui.immersive_machinery.bamboo_bee.help": "Open help page",
   "gui.immersive_machinery.tunnel_digger.drill": "Toggle drill (%s)",
   "gui.immersive_machinery.copperfin.sonar": "Sonar (%s)",
+  "gui.immersive_machinery.copperfin.no_air": "No air supply! Surface, or fit a charged backtank",
   "gui.immersive_machinery.bamboo_bee.whitelist": "Whitelist",
   "gui.immersive_machinery.bamboo_bee.blacklist": "Blacklist",
   "gui.immersive_machinery.bamboo_bee.filter.name": "Filter by name",
@@ -39,5 +40,6 @@
   "immersive_aircraft.upgrade.drillingspeed": "%s%% drilling speed",
   "immersive_aircraft.slot.im_shards": "Amethyst Shards for faster drilling",
   "immersive_aircraft.slot.im_filter": "Item Filter",
+  "immersive_aircraft.slot.im_backtank": "Backtank: air supply while submerged",
   "gui.immersive_machinery.bamboo_bee.container_removed": "A marked container is gone; it has been removed from my route."
 }

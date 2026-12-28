@@ -374,6 +374,12 @@ Consumption goes through Create's own `BacktankUtil.consumeAir` rather than edit
 enchantments and its accounting are respected. Reached reflectively, like the item-handler bridge,
 because Create is a soft dependency and should stay one.
 
+The tag lives in `tags/items/`. 1.20.1 ignores `tags/item/` (the 1.21 name upstream used), which left the
+slots refusing every tank until corrected on 2026-12-28.
+
+The pilot gets an action-bar warning when the hull submerges, or runs dry, with no usable air. Create only
+warns about a tank that is fitted. **Air supply confirmed in game 2026-12-28.**
+
 **Create's own model does not fit here and is deliberately not used.** Breathing in Create is driven
 by `DivingHelmetItem`: backtanks supply air only to someone wearing a diving helmet. Requiring one
 inside a sealed submarine makes no sense, so the Copperfin runs its own logic against the same API.

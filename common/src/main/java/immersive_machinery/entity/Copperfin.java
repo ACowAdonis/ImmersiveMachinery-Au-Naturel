@@ -9,9 +9,11 @@ import immersive_machinery.Sounds;
 import immersive_machinery.client.KeyBindings;
 import immersive_machinery.config.Config;
 import immersive_machinery.network.c2s.SonarMessage;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,6 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,6 +59,10 @@ public class Copperfin extends MachineEntity {
      * client sending SonarMessage every tick, and each one is a 96-block entity query.
      */
     private int serverSonarCooldown = 0;
+
+    /** Minimum ticks between no-air warnings, so bobbing at the surface does not repeat them. */
+    private static final int AIR_WARNING_COOLDOWN = 100;
+    private int airWarningCooldown = 0;
 
     public Copperfin(EntityType<? extends MachineEntity> entityType, Level world) {
         super(entityType, world, true);
@@ -272,8 +279,19 @@ public class Copperfin extends MachineEntity {
             supplying = drawAir(Config.getInstance().copperfinAirPerSecond / 20.0f);
         }
 
+        if (airWarningCooldown > 0) {
+            airWarningCooldown--;
+        }
+
         if (entityData.get(HAS_AIR) != supplying) {
             entityData.set(HAS_AIR, supplying);
+
+            // Create warns as a fitted tank runs down, but says nothing if none was ever fitted.
+            if (!supplying && airWarningCooldown == 0 && getControllingPassenger() instanceof Player player) {
+                airWarningCooldown = AIR_WARNING_COOLDOWN;
+                player.displayClientMessage(Component.translatable("gui.immersive_machinery.copperfin.no_air")
+                        .withStyle(ChatFormatting.RED), true);
+            }
         }
     }
 
