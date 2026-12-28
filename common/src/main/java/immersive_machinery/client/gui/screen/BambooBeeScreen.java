@@ -92,7 +92,7 @@ public class BambooBeeScreen extends VehicleScreen {
 
     private void openHelp() {
         try {
-            Util.getPlatform().openUri(URI.create("https://github.com/Luke100000/ImmersiveMachinery/wiki/Bamboo-Bee"));
+            Util.getPlatform().openUri(URI.create("https://github.com/ACowAdonis/ImmersiveMachinery-Au-Naturel/blob/1.20.1/page.md#bamboo-bee"));
         } catch (Exception e) {
             Common.LOGGER.error("Failed to open help page", e);
         }

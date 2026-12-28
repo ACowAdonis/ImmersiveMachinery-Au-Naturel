@@ -12,6 +12,8 @@ Au Naturel fork. See FORK.md.
 * Fixed the Bamboo Bee stalling at every waypoint; pathing is smoothed and much cheaper
 * Bamboo Bee no longer collides with or pushes other entities
 * Bamboo Bee returns to where it was placed when it has no work
+* Added the Bee Dock, a landing pad for idle Bamboo Bees
+* Bamboo Bee works with modded storage, including Create item vaults and Sophisticated Storage
 * Reskinned the machines toward Create's brass, copper and andesite
 * Tunnel Digger burns fuel per block mined, scaled by hardness
 * Recipes retuned for the pack: no conduit, pressed copper, Create crushing wheels and precision

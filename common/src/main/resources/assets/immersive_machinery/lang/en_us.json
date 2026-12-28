@@ -26,6 +26,7 @@
   "gui.immersive_machinery.bamboo_bee.position_too_far": "Too far: %s blocks from another marked container (limit %s). The bee cannot path that far.",
   "gui.immersive_machinery.bamboo_bee.task_unreachable": "Cannot reach that container, giving up on this delivery.",
   "gui.immersive_machinery.bamboo_bee.help": "Open help page",
+  "key.immersive_machinery.horn": "Sonar / Toggle Drill",
   "gui.immersive_machinery.tunnel_digger.drill": "Toggle drill (%s)",
   "gui.immersive_machinery.copperfin.sonar": "Sonar (%s)",
   "gui.immersive_machinery.copperfin.no_air": "No air supply! Surface, or fit a charged backtank",

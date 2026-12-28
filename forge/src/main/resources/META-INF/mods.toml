@@ -1,15 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "[47,)"
-issueTrackerURL = "https://github.com/Luke100000/ImmersiveMachinery/issues"
+issueTrackerURL = "https://github.com/ACowAdonis/ImmersiveMachinery-Au-Naturel/issues"
 license = "GPL-3.0-only"
 
 [[mods]]
 modId = "immersive_machinery"
 version = "${version}"
-displayName = "Immersive Machinery"
-displayURL = "https://www.curseforge.com/minecraft/mc-mods/immersive-machinery"
-authors = "Luke100000"
-description = "A bunch of rustic machinery to transport, mine, and automate things. Au Naturel fork: forge only, no Redstone Sheep, recipes and balance retuned for the pack."
+displayName = "Immersive Machinery: Au Naturel"
+displayURL = "https://github.com/ACowAdonis/ImmersiveMachinery-Au-Naturel"
+authors = "Luke100000 (original mod), ACowAdonis (fork)"
+description = "A submarine, a tunnel digger and a cargo drone. A fork of Immersive Machinery by Luke100000, rebalanced around Create for the Au Naturel modpack."
 logoFile = "icon.png"
 itemIcon = "immersive_machinery:tunnel_digger"
 
